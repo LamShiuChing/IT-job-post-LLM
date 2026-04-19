@@ -4,8 +4,14 @@ import requests
 
 COUNTRIES = ["US", "UK", "CA", "DE"]
 
-# Map our country code to the Hiring Lab repo folder/file code.
-# UK data lives under the "GB" folder upstream.
+# Real Indeed CSV schema (discovered 2026-04-19).
+DATE_COLUMN = "date"
+SECTOR_COLUMN = "display_name"
+VALUE_COLUMN = "indeed_job_postings_index"
+VARIANT_COLUMN = "variable"
+VARIANT_TOTAL = "total postings"
+VARIANT_NEW = "new postings"
+
 _COUNTRY_TO_REPO_CODE = {"US": "US", "UK": "GB", "CA": "CA", "DE": "DE"}
 
 _BASE = "https://raw.githubusercontent.com/hiring-lab/job_postings_tracker/master"
@@ -27,7 +33,7 @@ def fetch_sector_postings(country: str, snapshot_date: str) -> pd.DataFrame:
         resp = requests.get(raw_url(country), timeout=30)
         resp.raise_for_status()
         path.write_bytes(resp.content)
-    df = pd.read_csv(path, parse_dates=["date"])
+    df = pd.read_csv(path, parse_dates=[DATE_COLUMN])
     return df
 
 
@@ -40,10 +46,6 @@ if __name__ == "__main__":
     today = date.today().isoformat()
     data = fetch_all(today)
     for country, df in data.items():
-        sector_col = "display_name" if "display_name" in df.columns else (
-            "sector" if "sector" in df.columns else None
-        )
-        sectors = sorted(df[sector_col].dropna().unique()) if sector_col else []
+        sectors = sorted(df[SECTOR_COLUMN].unique())
         print(f"{country}: {len(df)} rows, columns={list(df.columns)}")
-        if sectors:
-            print(f"  sectors ({len(sectors)}): {sectors}")
+        print(f"  sectors ({len(sectors)}): {sectors}")

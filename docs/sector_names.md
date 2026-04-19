@@ -10,21 +10,28 @@ column distinguishes `new postings` vs `total postings` rows for the same
 
 ## Exact sector labels per country
 
-| Country | Software Dev        | Nursing | Construction                                  |
-|---------|---------------------|---------|-----------------------------------------------|
-| US      | Software Development | Nursing | closest available: Civil Engineering          |
-| UK      | Software Development | Nursing | Construction                                  |
-| CA      | Software Development | Nursing | Construction                                  |
-| DE      | Software Development | Nursing | Construction                                  |
+We use three canonical categories for the chart:
 
-Notes:
-- The US Hiring Lab sector taxonomy does not expose a standalone
-  "Construction" bucket. The closest analogue available is
-  `Civil Engineering`. Construction-adjacent work also shows up under
-  `Installation & Maintenance`, but Civil Engineering is the cleanest
-  single-sector proxy for the purposes of Task 3 cross-country comparison.
-- All four countries use the English label `Software Development` and
-  `Nursing` verbatim — the German CSV does not translate sector names.
+| Canonical label | Concept                             | Used in Task 3 map |
+|-----------------|-------------------------------------|--------------------|
+| `software_dev`  | IT / software hiring                | yes                |
+| `nursing`       | Healthcare, LLM-immune control #1   | yes                |
+| `retail`        | Customer-facing, LLM-immune control #2 | yes             |
+
+Indeed `display_name` values per country:
+
+| Country | software_dev         | nursing | retail |
+|---------|----------------------|---------|--------|
+| US      | Software Development | Nursing | Retail |
+| UK      | Software Development | Nursing | Retail |
+| CA      | Software Development | Nursing | Retail |
+| DE      | Software Development | Nursing | Retail |
+
+All four countries use these three English labels verbatim. No substitutions
+required. `Retail` was chosen over `Construction` and `Civil Engineering`
+because it is present in every country's taxonomy and is the least
+LLM-exposed of the available common sectors (Civil Engineering is
+tech-adjacent; Construction is absent from the US taxonomy).
 
 ## Value column
 

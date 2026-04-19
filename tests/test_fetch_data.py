@@ -1,6 +1,6 @@
-import os
 from pathlib import Path
 import pandas as pd
+import pytest
 from src.fetch_data import (
     COUNTRIES,
     raw_url,
@@ -30,6 +30,7 @@ def test_snapshot_path_isolates_by_date(tmp_path, monkeypatch):
     assert p == Path("data/snapshots/2026-04-19/job_postings_by_sector_US.csv")
 
 
+@pytest.mark.network
 def test_fetch_sector_postings_returns_dataframe_with_expected_columns(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     df = fetch_sector_postings("US", snapshot_date="2026-04-19")

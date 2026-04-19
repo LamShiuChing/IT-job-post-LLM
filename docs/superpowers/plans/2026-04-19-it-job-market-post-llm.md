@@ -370,7 +370,10 @@ git commit -m "feat(fetch): download Indeed Hiring Lab sector CSVs with snapshot
 - Create: `src/sectors.py`
 - Test: `tests/test_sectors.py`
 
-**Context:** Central mapping from our canonical sector labels (`software_dev`, `nursing`, `construction`) to country-specific Indeed sector names. Populated using values discovered in Task 2 Step 5.
+**Context:** Central mapping from our canonical sector labels
+(`software_dev`, `nursing`, `retail`) to country-specific Indeed
+`display_name` values. Populated using values discovered in Task 2
+and recorded in `docs/sector_names.md`.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -381,7 +384,7 @@ from src.sectors import SECTOR_MAP, canonical_sectors, indeed_name
 
 
 def test_canonical_sectors():
-    assert canonical_sectors() == ["software_dev", "nursing", "construction"]
+    assert canonical_sectors() == ["software_dev", "nursing", "retail"]
 
 
 def test_sector_map_covers_four_countries():
@@ -390,7 +393,7 @@ def test_sector_map_covers_four_countries():
 
 def test_every_country_has_all_three_sectors():
     for country, m in SECTOR_MAP.items():
-        assert set(m.keys()) == {"software_dev", "nursing", "construction"}, country
+        assert set(m.keys()) == {"software_dev", "nursing", "retail"}, country
 
 
 def test_indeed_name_lookup():
@@ -405,35 +408,19 @@ Expected: FAIL — module not found.
 
 - [ ] **Step 3: Implement module**
 
-`src/sectors.py`. **Replace the placeholder strings with the exact sector names recorded in `docs/sector_names.md`:**
+`src/sectors.py`:
 
 ```python
 SECTOR_MAP = {
-    "US": {
-        "software_dev": "Software Development",
-        "nursing": "Nursing",
-        "construction": "Construction",
-    },
-    "UK": {
-        "software_dev": "Software Development",
-        "nursing": "Nursing",
-        "construction": "Construction",
-    },
-    "CA": {
-        "software_dev": "Software Development",
-        "nursing": "Nursing",
-        "construction": "Construction",
-    },
-    "DE": {
-        "software_dev": "Software Development",
-        "nursing": "Nursing",
-        "construction": "Construction",
-    },
+    "US": {"software_dev": "Software Development", "nursing": "Nursing", "retail": "Retail"},
+    "UK": {"software_dev": "Software Development", "nursing": "Nursing", "retail": "Retail"},
+    "CA": {"software_dev": "Software Development", "nursing": "Nursing", "retail": "Retail"},
+    "DE": {"software_dev": "Software Development", "nursing": "Nursing", "retail": "Retail"},
 }
 
 
 def canonical_sectors() -> list[str]:
-    return ["software_dev", "nursing", "construction"]
+    return ["software_dev", "nursing", "retail"]
 
 
 def indeed_name(country: str, canonical: str) -> str:
@@ -460,7 +447,12 @@ git commit -m "feat(sectors): map canonical sector labels to Indeed names per co
 - Create: `src/transform.py`
 - Test: `tests/test_transform.py`
 
-**Context:** Pure functions. Filter to our 3 sectors, reshape long→wide, apply 28-day rolling mean, rebase so 2022-11-30 = 0.
+**Context:** Pure functions. The raw Indeed CSV has columns
+`date, jobcountry, indeed_job_postings_index, variable, display_name`
+where `variable` is `total postings` or `new postings`. Transform
+filters to `total postings`, keeps the three chosen sectors, reshapes
+long → wide, applies a 28-day rolling mean, and rebases so
+2022-11-30 = 0.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -471,6 +463,7 @@ from datetime import date
 import pandas as pd
 import pytest
 from src.transform import (
+    filter_variant,
     filter_sectors,
     reshape_wide,
     rolling_smooth,
@@ -484,37 +477,54 @@ def raw_df():
     dates = pd.date_range("2022-11-01", "2023-01-15", freq="D")
     rows = []
     for d in dates:
-        rows.append({"date": d, "sector": "Software Development", "indeed_job_postings_index": 10.0})
-        rows.append({"date": d, "sector": "Nursing",              "indeed_job_postings_index": 5.0})
-        rows.append({"date": d, "sector": "Construction",         "indeed_job_postings_index": 2.0})
-        rows.append({"date": d, "sector": "Retail",               "indeed_job_postings_index": 1.0})
+        for sector, value in [("Software Development", 10.0),
+                              ("Nursing", 5.0),
+                              ("Retail", 2.0),
+                              ("Accounting", 1.0)]:
+            rows.append({"date": d, "jobcountry": "US",
+                         "display_name": sector,
+                         "indeed_job_postings_index": value,
+                         "variable": "total postings"})
+            rows.append({"date": d, "jobcountry": "US",
+                         "display_name": sector,
+                         "indeed_job_postings_index": value * 0.1,
+                         "variable": "new postings"})
     return pd.DataFrame(rows)
 
 
+def test_filter_variant_keeps_only_total_postings(raw_df):
+    out = filter_variant(raw_df, "total postings")
+    assert (out["variable"] == "total postings").all()
+
+
 def test_filter_sectors_keeps_only_three(raw_df):
-    keep = ["Software Development", "Nursing", "Construction"]
-    out = filter_sectors(raw_df, keep)
-    assert set(out["sector"].unique()) == set(keep)
+    keep = ["Software Development", "Nursing", "Retail"]
+    filtered = filter_variant(raw_df, "total postings")
+    out = filter_sectors(filtered, keep)
+    assert set(out["display_name"].unique()) == set(keep)
 
 
 def test_reshape_wide_produces_one_column_per_sector(raw_df):
-    keep = ["Software Development", "Nursing", "Construction"]
-    wide = reshape_wide(filter_sectors(raw_df, keep), value_col="indeed_job_postings_index")
+    keep = ["Software Development", "Nursing", "Retail"]
+    filtered = filter_variant(raw_df, "total postings")
+    wide = reshape_wide(filter_sectors(filtered, keep))
     assert "Software Development" in wide.columns
     assert wide.index.name == "date"
 
 
 def test_rolling_smooth_has_no_nans_after_window(raw_df):
-    keep = ["Software Development", "Nursing", "Construction"]
-    wide = reshape_wide(filter_sectors(raw_df, keep), value_col="indeed_job_postings_index")
+    keep = ["Software Development", "Nursing", "Retail"]
+    filtered = filter_variant(raw_df, "total postings")
+    wide = reshape_wide(filter_sectors(filtered, keep))
     smooth = rolling_smooth(wide, window=28)
     tail = smooth.iloc[28:]
     assert not tail.isna().any().any()
 
 
 def test_rebase_to_date_zero_at_baseline(raw_df):
-    keep = ["Software Development", "Nursing", "Construction"]
-    wide = reshape_wide(filter_sectors(raw_df, keep), value_col="indeed_job_postings_index")
+    keep = ["Software Development", "Nursing", "Retail"]
+    filtered = filter_variant(raw_df, "total postings")
+    wide = reshape_wide(filter_sectors(filtered, keep))
     smooth = rolling_smooth(wide, window=28)
     rebased = rebase_to_date(smooth, date(2022, 11, 30))
     ref_row = rebased.loc["2022-11-30"]
@@ -525,16 +535,15 @@ def test_prepare_country_panel_end_to_end(raw_df):
     canonical_names = {
         "software_dev": "Software Development",
         "nursing": "Nursing",
-        "construction": "Construction",
+        "retail": "Retail",
     }
     panel = prepare_country_panel(
         raw_df,
         canonical_names,
-        value_col="indeed_job_postings_index",
         baseline=date(2022, 11, 30),
         window=28,
     )
-    assert set(panel.columns) == {"software_dev", "nursing", "construction"}
+    assert set(panel.columns) == {"software_dev", "nursing", "retail"}
     assert panel.loc["2022-11-30"].abs().max() < 1e-9
 ```
 
@@ -550,14 +559,22 @@ Expected: FAIL — module not found.
 ```python
 from datetime import date
 import pandas as pd
+from src.fetch_data import (
+    DATE_COLUMN, SECTOR_COLUMN, VALUE_COLUMN, VARIANT_COLUMN, VARIANT_TOTAL,
+)
+
+
+def filter_variant(df: pd.DataFrame, variant: str = VARIANT_TOTAL) -> pd.DataFrame:
+    return df[df[VARIANT_COLUMN] == variant].copy()
 
 
 def filter_sectors(df: pd.DataFrame, keep: list[str]) -> pd.DataFrame:
-    return df[df["sector"].isin(keep)].copy()
+    return df[df[SECTOR_COLUMN].isin(keep)].copy()
 
 
-def reshape_wide(df: pd.DataFrame, value_col: str) -> pd.DataFrame:
-    wide = df.pivot_table(index="date", columns="sector", values=value_col, aggfunc="mean")
+def reshape_wide(df: pd.DataFrame) -> pd.DataFrame:
+    wide = df.pivot_table(index=DATE_COLUMN, columns=SECTOR_COLUMN,
+                          values=VALUE_COLUMN, aggfunc="mean")
     wide.index = pd.to_datetime(wide.index)
     wide = wide.sort_index()
     return wide
@@ -580,13 +597,12 @@ def rebase_to_date(wide: pd.DataFrame, baseline: date) -> pd.DataFrame:
 def prepare_country_panel(
     raw: pd.DataFrame,
     canonical_to_indeed: dict[str, str],
-    value_col: str,
     baseline: date,
     window: int = 28,
 ) -> pd.DataFrame:
     keep = list(canonical_to_indeed.values())
-    filtered = filter_sectors(raw, keep)
-    wide = reshape_wide(filtered, value_col=value_col)
+    filtered = filter_sectors(filter_variant(raw), keep)
+    wide = reshape_wide(filtered)
     smooth = rolling_smooth(wide, window=window)
     rebased = rebase_to_date(smooth, baseline)
     indeed_to_canonical = {v: k for k, v in canonical_to_indeed.items()}
@@ -597,19 +613,13 @@ def prepare_country_panel(
 - [ ] **Step 4: Run test to verify passing**
 
 Run: `pytest tests/test_transform.py -v`
-Expected: 5 tests PASS.
+Expected: 6 tests PASS.
 
-- [ ] **Step 5: Verify value-column name against real data**
-
-The real Indeed CSV may use a different column name than `indeed_job_postings_index`. Open any snapshot CSV (e.g. `data/snapshots/<date>/job_postings_by_sector_US.csv`) and confirm the numeric column name. Update a single constant in the notebook and `plot.py` (Task 5) to point at the real name. No transform code change needed — `value_col` is a parameter.
-
-Record real column name in `docs/sector_names.md` under a new "Value column" heading.
-
-- [ ] **Step 6: Commit**
+- [ ] **Step 5: Commit**
 
 ```bash
-git add src/transform.py tests/test_transform.py docs/sector_names.md
-git commit -m "feat(transform): filter, reshape, smooth, and rebase sector series"
+git add src/transform.py tests/test_transform.py
+git commit -m "feat(transform): filter variant, sectors, reshape, smooth, rebase"
 ```
 
 ---
