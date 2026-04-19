@@ -1,5 +1,5 @@
 from datetime import date
-from src.milestones import MILESTONES, labeled_milestones
+from src.milestones import MILESTONES, labeled_milestones, CHATGPT_LAUNCH
 
 
 def test_milestones_is_sorted_ascending():
@@ -32,3 +32,12 @@ def test_labeled_milestones_returns_only_labeled():
 
 def test_labeled_count_is_six():
     assert len(labeled_milestones()) == 6
+
+
+def test_milestone_names_are_unique():
+    names = [m["name"] for m in MILESTONES]
+    assert len(names) == len(set(names))
+
+
+def test_chatgpt_launch_constant_matches_first_milestone():
+    assert CHATGPT_LAUNCH == MILESTONES[0]["date"]

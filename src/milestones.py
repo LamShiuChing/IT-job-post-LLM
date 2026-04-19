@@ -1,6 +1,14 @@
 from datetime import date
+from typing import TypedDict
 
-MILESTONES = [
+
+class Milestone(TypedDict):
+    date: date
+    name: str
+    labeled: bool
+
+
+MILESTONES: list[Milestone] = [
     {"date": date(2022, 11, 30), "name": "ChatGPT",            "labeled": True},
     {"date": date(2023, 3, 14),  "name": "GPT-4",              "labeled": True},
     {"date": date(2023, 7, 11),  "name": "Claude 2",           "labeled": False},
@@ -15,8 +23,8 @@ MILESTONES = [
     {"date": date(2026, 4, 16),  "name": "Claude Opus 4.7",    "labeled": True},
 ]
 
-CHATGPT_LAUNCH = date(2022, 11, 30)
+CHATGPT_LAUNCH: date = date(2022, 11, 30)
 
 
-def labeled_milestones():
+def labeled_milestones() -> list[Milestone]:
     return [m for m in MILESTONES if m["labeled"]]
