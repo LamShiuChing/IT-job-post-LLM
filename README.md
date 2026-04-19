@@ -6,12 +6,17 @@ job postings relative to non-IT sectors?
 ## Reproduce
 
 ```bash
+# Git Bash on Windows
 python -m venv .venv
-source .venv/Scripts/activate   # Windows bash
+source .venv/Scripts/activate
 pip install -r requirements.txt
 python -m src.fetch_data
 jupyter notebook notebooks/analysis.ipynb
 ```
+
+On native Windows, activate the venv with `.venv\Scripts\activate` (cmd) or
+`.venv\Scripts\Activate.ps1` (PowerShell) instead. On macOS/Linux use
+`source .venv/bin/activate`.
 
 Hero chart writes to `outputs/linkedin_chart.png`.
 Caption at `outputs/caption.md`.

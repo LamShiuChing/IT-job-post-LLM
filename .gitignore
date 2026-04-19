@@ -6,3 +6,10 @@ __pycache__/
 data/snapshots/*/
 !data/snapshots/.gitkeep
 .DS_Store
+.env
+*.env
+.idea/
+.vscode/
+Thumbs.db
+*.egg-info/
+*.swp
