@@ -1,0 +1,12 @@
+{
+  "snapshot_date": "2026-04-19",
+  "baseline_date": "2022-11-30",
+  "latest_date": "2026-03-27",
+  "pre_chatgpt_residuals": {
+    "US": -367.8,
+    "UK": -290.7,
+    "CA": -357.4,
+    "DE": -236.6
+  },
+  "ai_share_summary": null
+}
