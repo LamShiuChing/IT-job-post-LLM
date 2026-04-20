@@ -1,64 +1,63 @@
-Did LLMs kill IT hiring? The data is more interesting than the headlines.
+Are LLMs replacing software engineers? I spent a weekend on the data.
 
-I pulled Indeed Hiring Lab data for the US, UK, Canada, and Germany
-(Jan 2020 – Mar 2026) and plotted Software Development postings against
-two non-tech controls: Nursing and Retail. Baseline: the day ChatGPT
-launched (2022-11-30). Units: index points vs that baseline.
+Since ChatGPT launched, Software Development postings have collapsed
+in every major market. The question: is it LLMs, or is it macro?
+I pulled Indeed Hiring Lab data (US, UK, CA, DE, Jan 2020 – Mar 2026),
+rebased to the ChatGPT launch date, and ran three tests.
 
-Where each country stood on 2026-03-27 (change from ChatGPT-day index):
-- US:  Software Dev −75.7  |  Nursing −64.0  |  Retail −42.8
-- UK:  Software Dev −73.6  |  Nursing −87.4  |  Retail −98.2
-- CA:  Software Dev −71.9  |  Nursing −83.8  |  Retail −42.2
-- DE:  Software Dev −93.3  |  Nursing  −6.9  |  Retail −40.1
+Test 1 — Software Dev vs non-tech controls (Nursing, Retail)
 
-I overlaid the major LLM milestones since: ChatGPT, GPT-4, Claude 3.5
-Sonnet, OpenAI Codex CLI, GPT-5, Gemini 3, Claude Opus 4.7. The
-post-2022 inflection is visible in every panel. Germany is the most
-striking — Software Dev collapses while Nursing barely moves.
+Change in posting index from 2022-11-30 to 2026-03-27:
+  US:  SWE -75.7  |  Nursing -64.0  |  Retail -42.8
+  UK:  SWE -73.6  |  Nursing -87.4  |  Retail -98.2
+  CA:  SWE -71.9  |  Nursing -83.8  |  Retail -42.2
+  DE:  SWE -93.3  |  Nursing  -6.9  |  Retail -40.1
 
-The honest caveats:
-- Correlation ≠ causation. 2022–2026 also saw rate hikes, tech
-  layoffs, and post-COVID mean-reversion, which hit tech harder than
-  nursing or retail.
-- Indeed indexes posting volume, not hires.
-- Retail and Nursing have their own labor dynamics; no control is
-  perfect.
+If LLMs uniquely targeted SWE, Software Dev should fall harder than
+Nursing and Retail everywhere. It does in US and Germany (Germany
+dramatically). It doesn't in UK or Canada, where retail and nursing
+fell harder. Verdict: mixed.
 
-The read I take away: LLMs are *part of* the IT-hiring story, not the
-whole story. A sector-wide, multi-year shift is real. A single smoking
-gun is not.
+Test 2 — Within IT: did Software Dev fall harder than IT Ops?
 
-Code + data: https://github.com/LamShiuChing/IT-job-post-LLM
+Same snapshot, resliced into four IT sub-sectors: Software Dev, IT
+Infrastructure & Ops, IT Systems & Solutions, Data & Analytics. If
+code-gen is the mechanism, SWE should diverge from hands-on IT work.
+See chart 2. Spoiler: Software Dev is the weakest line in every
+country's panel.
+
+Test 3 — Software Dev vs its own pre-ChatGPT trend
+
+Fit a linear trend on SWE postings from Mar 2020 to Nov 2022.
+Extrapolate to today. Measure the gap.
+
+  US: -367.8 pts below trend
+  UK: -290.7 pts below trend
+  CA: -357.4 pts below trend
+  DE: -236.6 pts below trend
+
+Even accounting for the pre-ChatGPT trajectory, SWE hiring is
+hundreds of index points under where 2020–2022 momentum pointed.
+
+What this says, honestly:
+
+LLMs are part of the story. Within IT, Software Dev is the weakest
+sub-sector in all four countries. The pre-trend residual is enormous.
+
+But LLMs are not the only story. The same window saw rate hikes,
+the 2022–2024 tech-layoff cycle, and a reversion from the 2021
+hiring bubble — all of which hit software more than nursing or
+retail regardless of AI.
+
+The honest read: a sector-wide, multi-year shift is real. A single
+smoking gun is not. "AI agents replacing SWE" overclaims what this
+data can show.
+
+Caveats in bold: Indeed indexes posting volume, not hires. Sector
+taxonomy is Indeed's, not mine. Linear extrapolation over three
+years is fragile. Control sectors have their own labor dynamics.
+
+Reproducible. Code + data: https://github.com/LamShiuChing/IT-job-post-LLM
 Sources: Indeed Hiring Lab (CC-BY 4.0), FRED.
 
-#dataanalysis #AI #LLM #jobmarket #python
-
----
-
-Update — v2: within IT, what collapsed and what didn't.
-
-If LLMs specifically are eating software-engineering work, we'd expect
-Software Development to fall harder than other IT sub-sectors. If it's
-just macro (rate hikes, tech-layoff cycle, post-COVID normalization),
-all of IT should fall together. I re-sliced the same Indeed data into
-four IT sub-sectors — Software Dev, IT Infrastructure & Ops, IT Systems
-& Solutions, Data & Analytics — and plotted them on a single 2×2 grid.
-
-Stat B — Software Dev vs its own pre-ChatGPT trend line
-(linear fit on 2020-03-01 → 2022-11-29, extrapolated to 2026-03-27):
-- US: -367.8 pts below pre-ChatGPT trendline
-- UK: -290.7 pts below pre-ChatGPT trendline
-- CA: -357.4 pts below pre-ChatGPT trendline
-- DE: -236.6 pts below pre-ChatGPT trendline
-
-Stat D — AI-specific job share:
-Indeed's AI-jobs share dataset was not machine-readable in a public
-repo at snapshot time, so I could not cite a first-party number here.
-Hiring Lab publishes AI-exposure commentary in blog form; I chose not
-to cite a non-machine-readable source to keep the post reproducible.
-
-Caveats still apply: postings ≠ hires, sub-sector taxonomy is Indeed's
-not mine, linear extrapolation across 3+ years is fragile. The v2 test
-narrows the hypothesis. It does not prove it.
-
-Chart v2: outputs/linkedin_chart_v2.png in the repo.
+#dataanalysis #AI #LLM #jobmarket #softwareengineering #python
