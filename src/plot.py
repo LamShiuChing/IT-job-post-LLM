@@ -43,8 +43,8 @@ def _draw_milestones_and_baseline(ax, index_min, index_max) -> None:
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
 
 
-def _draw_panel(ax, panel: pd.DataFrame, country: str) -> None:
-    for sector, style in SECTOR_STYLE.items():
+def _draw_panel(ax, panel: pd.DataFrame, country: str, style_map: dict) -> None:
+    for sector, style in style_map.items():
         if sector in panel.columns:
             ax.plot(panel.index, panel[sector], **style)
     _draw_milestones_and_baseline(ax, panel.index.min(), panel.index.max())
@@ -52,13 +52,27 @@ def _draw_panel(ax, panel: pd.DataFrame, country: str) -> None:
     ax.grid(True, alpha=0.3)
 
 
-def _draw_subsector_panel(ax, panel: pd.DataFrame, country: str) -> None:
-    for sector, style in IT_SUBSECTOR_STYLE.items():
-        if sector in panel.columns:
-            ax.plot(panel.index, panel[sector], **style)
-    _draw_milestones_and_baseline(ax, panel.index.min(), panel.index.max())
-    ax.set_title(country, fontsize=12, loc="left", fontweight="bold")
-    ax.grid(True, alpha=0.3)
+def _render_multiples(
+    panels: dict[str, pd.DataFrame],
+    out_path: Path,
+    title: str,
+    subtitle: str,
+    style_map: dict,
+    legend_ncol: int,
+    ylabel: str,
+) -> None:
+    fig, axes = plt.subplots(2, 2, figsize=(12, 12), dpi=100, sharex=True, sharey=True)
+    for ax, country in zip(axes.flat, PANEL_ORDER):
+        _draw_panel(ax, panels[country], country, style_map)
+    handles, labels = axes.flat[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=legend_ncol, frameon=False, fontsize=10)
+    fig.suptitle(title, fontsize=16, fontweight="bold", y=0.98)
+    fig.text(0.5, 0.945, subtitle, ha="center", fontsize=9, color="#555555")
+    fig.supylabel(ylabel, fontsize=10)
+    fig.tight_layout(rect=[0.02, 0.05, 1, 0.93])
+    Path(out_path).parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, dpi=100)
+    plt.close(fig)
 
 
 def render_small_multiples(
@@ -67,18 +81,15 @@ def render_small_multiples(
     title: str,
     subtitle: str,
 ) -> None:
-    fig, axes = plt.subplots(2, 2, figsize=(12, 12), dpi=100, sharex=True, sharey=True)
-    for ax, country in zip(axes.flat, PANEL_ORDER):
-        _draw_panel(ax, panels[country], country)
-    handles, labels = axes.flat[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=3, frameon=False, fontsize=10)
-    fig.suptitle(title, fontsize=16, fontweight="bold", y=0.98)
-    fig.text(0.5, 0.945, subtitle, ha="center", fontsize=9, color="#555555")
-    fig.supylabel("% change vs 2022-11-30 baseline", fontsize=10)
-    fig.tight_layout(rect=[0.02, 0.05, 1, 0.93])
-    Path(out_path).parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_path, dpi=100)
-    plt.close(fig)
+    _render_multiples(
+        panels=panels,
+        out_path=out_path,
+        title=title,
+        subtitle=subtitle,
+        style_map=SECTOR_STYLE,
+        legend_ncol=3,
+        ylabel="% change vs 2022-11-30 baseline",
+    )
 
 
 def render_it_subsector_multiples(
@@ -87,15 +98,12 @@ def render_it_subsector_multiples(
     title: str,
     subtitle: str,
 ) -> None:
-    fig, axes = plt.subplots(2, 2, figsize=(12, 12), dpi=100, sharex=True, sharey=True)
-    for ax, country in zip(axes.flat, PANEL_ORDER):
-        _draw_subsector_panel(ax, panels[country], country)
-    handles, labels = axes.flat[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=4, frameon=False, fontsize=10)
-    fig.suptitle(title, fontsize=16, fontweight="bold", y=0.98)
-    fig.text(0.5, 0.945, subtitle, ha="center", fontsize=9, color="#555555")
-    fig.supylabel("Δ vs 2022-11-30 (index points)", fontsize=10)
-    fig.tight_layout(rect=[0.02, 0.05, 1, 0.93])
-    Path(out_path).parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_path, dpi=100)
-    plt.close(fig)
+    _render_multiples(
+        panels=panels,
+        out_path=out_path,
+        title=title,
+        subtitle=subtitle,
+        style_map=IT_SUBSECTOR_STYLE,
+        legend_ncol=4,
+        ylabel="Δ vs 2022-11-30 (index points)",
+    )
