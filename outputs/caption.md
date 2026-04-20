@@ -28,7 +28,7 @@ The read I take away: LLMs are *part of* the IT-hiring story, not the
 whole story. A sector-wide, multi-year shift is real. A single smoking
 gun is not.
 
-Code + data: https://github.com/<your-handle>/it-job-market-post-llm
+Code + data: https://github.com/LamShiuChing/IT-job-post-LLM
 Sources: Indeed Hiring Lab (CC-BY 4.0), FRED.
 
 #dataanalysis #AI #LLM #jobmarket #python
