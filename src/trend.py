@@ -8,10 +8,6 @@ TREND_WINDOW_START: date = date(2020, 3, 1)
 TREND_WINDOW_END: date = date(2022, 11, 29)
 
 
-def _days_since_origin(d: date, origin: date = TREND_ORIGIN) -> int:
-    return (d - origin).days
-
-
 def fit_linear_trend(
     series: pd.Series,
     window_start: date,
