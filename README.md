@@ -25,3 +25,16 @@ Caption at `outputs/caption.md`.
 
 - Indeed Hiring Lab: https://github.com/hiring-lab/job_postings_tracker (CC-BY 4.0)
 - FRED (cross-validation): https://fred.stlouisfed.org/series/JTS5100JOL
+
+## v2 — Within-IT analysis
+
+A follow-up 2×2 chart (`outputs/linkedin_chart_v2.png`) slices IT into
+four sub-sectors (Software Dev, IT Infra & Ops, IT Systems, Data &
+Analytics) to test whether Software Development fell harder than the
+rest of IT, or together with it.
+
+- Spec: `docs/superpowers/specs/2026-04-19-it-subsector-v2-design.md`
+- Plan: `docs/superpowers/plans/2026-04-19-it-subsector-v2.md`
+- Notebook: `notebooks/analysis_v2.py` (paired with `.ipynb`)
+- Stats JSON: `outputs/v2_stats.json`
+- Caption addendum: see bottom of `outputs/caption.md`

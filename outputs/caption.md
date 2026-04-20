@@ -32,3 +32,33 @@ Code + data: https://github.com/LamShiuChing/IT-job-post-LLM
 Sources: Indeed Hiring Lab (CC-BY 4.0), FRED.
 
 #dataanalysis #AI #LLM #jobmarket #python
+
+---
+
+Update — v2: within IT, what collapsed and what didn't.
+
+If LLMs specifically are eating software-engineering work, we'd expect
+Software Development to fall harder than other IT sub-sectors. If it's
+just macro (rate hikes, tech-layoff cycle, post-COVID normalization),
+all of IT should fall together. I re-sliced the same Indeed data into
+four IT sub-sectors — Software Dev, IT Infrastructure & Ops, IT Systems
+& Solutions, Data & Analytics — and plotted them on a single 2×2 grid.
+
+Stat B — Software Dev vs its own pre-ChatGPT trend line
+(linear fit on 2020-03-01 → 2022-11-29, extrapolated to 2026-03-27):
+- US: -367.8 pts below pre-ChatGPT trendline
+- UK: -290.7 pts below pre-ChatGPT trendline
+- CA: -357.4 pts below pre-ChatGPT trendline
+- DE: -236.6 pts below pre-ChatGPT trendline
+
+Stat D — AI-specific job share:
+Indeed's AI-jobs share dataset was not machine-readable in a public
+repo at snapshot time, so I could not cite a first-party number here.
+Hiring Lab publishes AI-exposure commentary in blog form; I chose not
+to cite a non-machine-readable source to keep the post reproducible.
+
+Caveats still apply: postings ≠ hires, sub-sector taxonomy is Indeed's
+not mine, linear extrapolation across 3+ years is fragile. The v2 test
+narrows the hypothesis. It does not prove it.
+
+Chart v2: outputs/linkedin_chart_v2.png in the repo.
