@@ -1,7 +1,32 @@
+# ---
+# jupyter:
+#   jupytext:
+#     cell_metadata_filter: -all
+#     formats: ipynb,py:percent
+#     text_representation:
+#       extension: .py
+#       format_name: percent
+#       format_version: '1.3'
+#       jupytext_version: 1.19.1
+#   kernelspec:
+#     display_name: Python 3
+#     language: python
+#     name: python3
+# ---
+
 # %%
 """IT Job Market Post-LLM — analysis notebook."""
-from datetime import date
+import os
+import sys
 from pathlib import Path
+
+_HERE = Path.cwd()
+_ROOT = _HERE if (_HERE / "src").exists() else _HERE.parent
+os.chdir(_ROOT)
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))
+
+from datetime import date
 import pandas as pd
 from src.fetch_data import fetch_all, COUNTRIES
 from src.sectors import SECTOR_MAP
