@@ -20,7 +20,7 @@ def probe_ai_share_dataset() -> pd.DataFrame | None:
             continue
         try:
             df = pd.read_csv(StringIO(resp.text))
-        except Exception:
+        except (pd.errors.ParserError, ValueError, UnicodeDecodeError):
             continue
         if df.empty:
             continue
